@@ -26,10 +26,10 @@ def test_the_command_is_added_to_aimm(capsys: pytest.CaptureFixture) -> None:
     assert "--http" in out and "claude mcp add aimm -- aimm mcp" in out
 
 
-def test_stdio_edits_one_file(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
-    files = [str(tmp_path / "a.toml"), str(tmp_path / "b.toml")]
-    assert cli.main(["mcp", "--base", str(tmp_path), *files]) == 1
-    assert "edits one file" in capsys.readouterr().err
+def test_no_file_but_config(capsys: pytest.CaptureFixture) -> None:
+    with pytest.raises(SystemExit):
+        cli.main(["mcp", "alice.toml"])
+    assert "unrecognized arguments" in capsys.readouterr().err
 
 
 async def test_a_real_stdio_session(base: Path) -> None:
@@ -37,13 +37,11 @@ async def test_a_real_stdio_session(base: Path) -> None:
     aimm = Path(sys.executable).parent / "aimm"
     env = {
         "HOME": os.environ["HOME"],
-        "AIMM_HOME": os.environ["AIMM_HOME"],
+        "AIMM_HOME": str(base.parent),
         "PATH": os.environ.get("PATH", ""),
         "AIMM_LOG_LEVEL": "DEBUG",  # logs go to stderr, never to stdout
     }
-    params = StdioServerParameters(
-        command=str(aimm), args=["mcp", "--base", str(base), "-v"], env=env
-    )
+    params = StdioServerParameters(command=str(aimm), args=["mcp", "-v"], env=env)
     async with Client(params, mode="legacy") as client:
         names = {t.name for t in (await client.list_tools()).tools}
         assert {"list_sections", "update_section", "save", "list_evaluations"} <= names
@@ -66,17 +64,17 @@ def test_aimm_mcp_http_runs_the_monitor_with_the_server(base: Path) -> None:
     """``aimm mcp --http``: /mcp behind the token, and a clean stop on SIGINT."""
     port = _free_port()
     aimm = Path(sys.executable).parent / "aimm"
-    env = {**os.environ, "COLUMNS": "200"}
+    env = {**os.environ, "COLUMNS": "200", "AIMM_HOME": str(base.parent)}
     base.write_text("[monitor]\n")
     process = subprocess.Popen(
-        [str(aimm), "mcp", "--http", "--base", str(base), "--port", str(port)],
+        [str(aimm), "mcp", "--http", "--port", str(port)],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
     )
     url = f"http://127.0.0.1:{port}/mcp"
-    token_file = Path(os.environ["AIMM_HOME"]) / "mcp-token"
+    token_file = base.parent / "mcp-token"
     try:
         deadline = time.time() + 30
         while True:

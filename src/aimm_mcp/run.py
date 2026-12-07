@@ -6,7 +6,6 @@ import argparse
 import asyncio
 import contextlib
 import logging
-from pathlib import Path
 from typing import Iterator, List
 
 import uvicorn
@@ -29,7 +28,7 @@ from .server import AimmServer
 __all__ = ["Server", "announce", "run_http", "run_stdio", "urls"]
 
 
-def run_stdio(args: argparse.Namespace, file: Path | None) -> int:
+def run_stdio(args: argparse.Namespace) -> int:
     """Serve the configure and read tools over stdin and stdout until the client leaves."""
     base = base_config(args.path)
     ensure_home(base.parent)
@@ -37,18 +36,13 @@ def run_stdio(args: argparse.Namespace, file: Path | None) -> int:
     logger = stdio_logging(level, base.parent)
     if warning:
         logger.warning(f"[Logging] {warning}")
-    target = file.expanduser().resolve() if file is not None else None
     try:
         layer = layer_file(args.path, args.layer)
     except ValueError as e:
         logger.error(f"[MCP] {e}")
         return 1
-    if layer is not None and target is not None:
-        logger.error("[MCP] Give either --config FILE or a tenant's FILE, not both.")
-        return 1
-    backend = FileBackend(base, target, logger, layer=layer)
-    server = AimmServer(backend, file=target, logger=logger)
-    logger.debug(f"[MCP] Serving {layer or target or base} over stdio.")
+    server = AimmServer(FileBackend(base, logger=logger, layer=layer), logger=logger)
+    logger.debug(f"[MCP] Serving {layer or base} over stdio.")
     try:
         asyncio.run(server.mcp.run_stdio_async())
     except KeyboardInterrupt:
@@ -110,16 +104,12 @@ def run_http(args: argparse.Namespace) -> int:
     logger = setup_logging(args.verbose, base.parent)
     buffer = LogBuffer()
     logging.getLogger().addHandler(buffer)
-    given = [*args.tenants, *([args.layer] if args.layer is not None else [])]
-    missing = [str(p) for p in given if not Path(p).expanduser().exists()]
-    if missing:
-        logger.error(f"""{hilight("[Config]", "fail")} No such file: {", ".join(missing)}.""")
+    if args.layer is not None and not args.layer.expanduser().exists():
+        logger.error(f"""{hilight("[Config]", "fail")} No such file: {args.layer}.""")
         return 1
     # a base config that cannot be read can be fixed through the configure tools
     try:
-        engine = open_engine(
-            args.path, args.tenants, logger, layer=args.layer, open_broken_base=True
-        )
+        engine = open_engine(args.path, [], logger, layer=args.layer, open_broken_base=True)
     except ValueError as e:
         logger.error(f"""{hilight("[MCP]", "fail")} {e}""")
         return 1

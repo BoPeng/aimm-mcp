@@ -59,10 +59,9 @@ claude mcp add aimm-mine -- aimm mcp --config ~/mine.toml  # your file over conf
 codex mcp add aimm -- aimm mcp                     # Codex
 ```
 
-`aimm mcp` edits the base config (`~/.aimm/config.toml`, or `--base PATH`). With
+`aimm mcp` edits `~/.aimm/config.toml`. With
 `--config FILE` it edits your own file over it, which is then only read.
-`aimm mcp FILE` edits one user's file laid over the read-only base, as
-`aimm configure --config FILE` does, and reads that user's listings. stdout carries the
+stdout carries the
 protocol: the log goes to stderr and to the log file.
 
 In Docker, run it in the container, as its user:

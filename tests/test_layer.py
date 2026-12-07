@@ -39,4 +39,4 @@ async def test_the_tools_edit_your_file(files: Path) -> None:
 
 def test_the_command_takes_your_file() -> None:
     args = parser().parse_args(["mcp", "--config", "mine.toml"])
-    assert args.layer == Path("mine.toml") and args.path is None and args.tenants == []
+    assert args.layer == Path("mine.toml") and args.path is None
