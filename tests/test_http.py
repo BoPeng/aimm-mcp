@@ -15,8 +15,8 @@ from typing import Any, AsyncIterator, Dict, List
 import httpx2
 import pytest
 import uvicorn
-from ai_marketplace_monitor.engine import Engine, EngineOptions, FileSource
-from ai_marketplace_monitor.testing import DemoMarketplace, MemoryStore, demo_listing
+from aimm_core.engine import Engine, EngineOptions, FileSource
+from aimm_core.testing import DemoMarketplace, MemoryStore, demo_listing
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
@@ -158,7 +158,7 @@ async def test_the_monitor_tools(running: Running) -> None:
         status = await call(mcp, "monitor_status")
         assert status["paused"] and [t["name"] for t in status["tenants"]] == ["alice", "bob"]
         assert status["tenants"][0]["items"] == ["bike"]
-        assert dict(status["versions"])["ai-marketplace-monitor"]
+        assert dict(status["versions"])["aimm-core"]
         paused = await call(mcp, "pause_monitor", tenant="bob")
         assert paused["paused"] == "bob" and paused["monitor"]["tenants"][1]["paused"]
         unknown = await mcp.call_tool("pause_monitor", {"tenant": "carol"})

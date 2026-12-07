@@ -30,7 +30,7 @@ _SECRET_PATTERNS = [
 # Rich markup such as "[bold red]x[/bold red]", and ANSI escapes
 _RICH_MARKUP = re.compile(r"\[/?[^\[\]]{1,40}\]")
 _ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
-LOG_NAME = "ai-marketplace-monitor.log"
+LOG_NAME = "aimm.log"
 
 
 def clean(text: str) -> str:

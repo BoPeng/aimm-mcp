@@ -8,9 +8,9 @@ from pathlib import Path
 from typing import Any, AsyncIterator, ClassVar, Dict, List
 
 import pytest
-from ai_marketplace_monitor.ai import supported_ai_backends
-from ai_marketplace_monitor.channels import supported_channels
-from ai_marketplace_monitor.testing import DemoAI, DemoChannel, install_demo_providers
+from aimm_core.ai import supported_ai_backends
+from aimm_core.channels import supported_channels
+from aimm_core.testing import DemoAI, DemoChannel, install_demo_providers
 from mcp import Client
 from mcp_types import CallToolResult, ElicitResult
 
@@ -95,7 +95,7 @@ def providers(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setitem(supported_channels, "ping", PingChannel)
     monkeypatch.setattr(LookupAI, "calls", [])
     monkeypatch.setattr(PingChannel, "pings", [])
-    # never the real home or ~/.ai-marketplace-monitor
+    # never the real home or ~/.aimm
     monkeypatch.setenv("HOME", str(tmp_path / "user"))
     monkeypatch.setenv("AIMM_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("PING_TOKEN", "pt-secret-value")

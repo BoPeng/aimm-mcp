@@ -11,15 +11,15 @@ import time
 from datetime import datetime
 from typing import Any, Dict, Iterable, List, Mapping
 
-from ai_marketplace_monitor.digest import compose_digest, render_full_digest
-from ai_marketplace_monitor.evaluations import (
+from aimm_core.digest import compose_digest, render_full_digest
+from aimm_core.evaluations import (
     EXCLUDED,
     NOTIFIED,
     REJECTED,
     EvaluationRecord,
     iter_evaluations,
 )
-from ai_marketplace_monitor.marketplaces import supported_marketplaces
+from aimm_core.marketplaces import supported_marketplaces
 
 from .backends import TenantView
 

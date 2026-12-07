@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterator
 
 import pytest
-from ai_marketplace_monitor.cli import DATABASE_NAME
-from ai_marketplace_monitor.evaluations import (
+from aimm_core.cli import DATABASE_NAME
+from aimm_core.evaluations import (
     EXCLUDED,
     NOTIFIED,
     REJECTED,
@@ -17,9 +17,9 @@ from ai_marketplace_monitor.evaluations import (
     record_evaluation,
     update_evaluation,
 )
-from ai_marketplace_monitor.store import Store, open_storage, supported_stores
-from ai_marketplace_monitor.testing import MemoryStore, demo_listing
-from ai_marketplace_monitor.utils import Counter, CounterItem
+from aimm_core.store import Store, open_storage, supported_stores
+from aimm_core.testing import MemoryStore, demo_listing
+from aimm_core.utils import Counter, CounterItem
 
 from aimm_mcp.reads import parse_since
 

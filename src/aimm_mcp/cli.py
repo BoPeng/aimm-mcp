@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from ai_marketplace_monitor.cli import config_options, tenant_files
+from aimm_core.cli import config_options, tenant_files
 
 __all__ = ["DEFAULT_HOST", "DEFAULT_PORT", "add_command", "mcp_command"]
 
@@ -27,7 +27,7 @@ DEFAULT_PORT = 8468
 
 
 def add_command(commands: Any) -> None:
-    """Add ``aimm mcp`` to aimm's commands (the ``ai_marketplace_monitor.commands`` hook)."""
+    """Add ``aimm mcp`` to aimm's commands (the ``aimm_core.commands`` hook)."""
     sub = commands.add_parser(
         "mcp",
         help="serve aimm's tools to an MCP client (Claude Code, Codex, ...)",

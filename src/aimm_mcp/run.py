@@ -10,15 +10,15 @@ from pathlib import Path
 from typing import Iterator, List
 
 import uvicorn
-from ai_marketplace_monitor.cli import (
+from aimm_core.cli import (
     base_config,
     log_level,
     open_engine,
     run_engine,
     setup_logging,
 )
-from ai_marketplace_monitor.engine import Engine
-from ai_marketplace_monitor.utils import ensure_home, hilight
+from aimm_core.engine import Engine
+from aimm_core.utils import ensure_home, hilight
 
 from .backends import FileBackend
 from .http import LOOPBACK, Mount, app, http_mount
