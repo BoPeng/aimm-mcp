@@ -1,6 +1,6 @@
 [project]
 name = "aimm-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "An MCP server for AI Marketplace Monitor: configure aimm, read what it found and control it from Claude Code, Codex or another MCP client"
 readme = "README.md"
 authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]
@@ -13,8 +13,8 @@ classifiers = [
   "Programming Language :: Python :: 3",
 ]
 dependencies = [
-  "aimm-core>=0.1.0,<1",
-  "aimm-configure>=0.1.0",
+  "aimm-core>=0.1.2,<1",
+  "aimm-configure>=0.1.2",
   "mcp>=2.3,<3",
   "rich>=13.7.0",
   "starlette>=0.48",

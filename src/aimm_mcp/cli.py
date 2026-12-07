@@ -1,9 +1,9 @@
 """``aimm mcp``: aimm's MCP server, for Claude Code, Codex or another MCP client.
 
-- ``aimm mcp [FILE] [-r BASE]`` (stdio): the client starts it. It edits the base config, or
-  FILE (a tenant's file) over the read-only base, and reads what aimm found. stdout carries
+- ``aimm mcp [--config FILE]`` (stdio): the client starts it. It edits config.toml, or with
+  --config your own FILE over it, which is then only read, and reads what aimm found. stdout carries
   the protocol: the log goes to stderr and the log file.
-- ``aimm mcp --http [FILE...] [-r BASE] [--host 127.0.0.1] [--port 8468]``: runs the monitor as
+- ``aimm mcp --http [--config FILE] [--host 127.0.0.1] [--port 8468]``: runs the monitor as
   ``aimm run`` does, with the server at ``http://<host>:<port>/mcp`` behind a bearer token
   (``$AIMM_HOME/mcp-token``), and the monitor tools. ``aimm webui`` serves the same at its own
   ``/mcp`` when aimm-mcp is installed.
@@ -14,11 +14,9 @@ The command is added to aimm's parser by ``add_command``; the SDK is imported wh
 from __future__ import annotations
 
 import argparse
-import sys
-from pathlib import Path
 from typing import Any
 
-from aimm_core.cli import config_options, tenant_files
+from aimm_core.cli import config_options
 
 __all__ = ["DEFAULT_HOST", "DEFAULT_PORT", "add_command", "mcp_command"]
 
@@ -37,7 +35,6 @@ def add_command(commands: Any) -> None:
             "e.g. claude mcp add aimm -- aimm mcp"
         ),
     )
-    tenant_files(sub)
     config_options(sub)
     sub.add_argument(
         "--http",
@@ -64,13 +61,6 @@ def mcp_command(args: argparse.Namespace) -> int:
         from .run import run_http
 
         return run_http(args)
-    if len(args.tenants) > 1:
-        print(
-            "aimm mcp edits one file: the base config, or one tenant's file (FILE). "
-            "Serve several tenants with --http.",
-            file=sys.stderr,
-        )
-        return 1
     from .run import run_stdio
 
-    return run_stdio(args, Path(args.tenants[0]) if args.tenants else None)
+    return run_stdio(args)

@@ -16,7 +16,7 @@ from logging import Logger
 from pathlib import Path
 from typing import Any, Dict, List, Mapping
 
-from aimm_core.cli import DATABASE_NAME
+from aimm_core.cli import account_name
 from aimm_core.engine import (
     DEFAULT_TENANT,
     Engine,
@@ -60,6 +60,8 @@ class Backend:
 
     base: Path
     engine: Engine | None = None
+    # the user's own file over the base (--config); then the base is only read
+    layer: Path | None = None
 
     def tenant_files(self: "Backend") -> Dict[str, Path]:
         """The tenants that have a file of their own, by name."""
@@ -87,31 +89,41 @@ class FileBackend(Backend):
     """The base config and one file (the base itself, or a tenant's file over it)."""
 
     def __init__(
-        self: "FileBackend", base: Path, file: Path | None = None, logger: Logger | None = None
+        self: "FileBackend",
+        base: Path,
+        file: Path | None = None,
+        logger: Logger | None = None,
+        layer: Path | None = None,
     ) -> None:
         self.base = base
         self.file = None if file is None or file == base else file
+        self.layer = None if layer == base else layer
         self.logger = logger
         self._store: Store | None = None
         self._lock = threading.Lock()
 
     @property
     def tenant(self: "FileBackend") -> str:
-        return DEFAULT_TENANT if self.file is None else self.file.stem
+        mine = self.file or self.layer
+        return DEFAULT_TENANT if mine is None else mine.stem
 
     def tenant_files(self: "FileBackend") -> Dict[str, Path]:
         return {} if self.file is None else {self.tenant: self.file}
 
     def _open_store(self: "FileBackend", base: Mapping[str, Any]) -> Store | None:
-        """The store of the base config, as the engine opens it; None if there is none yet."""
+        """The store of ``base`` (with your file over it), as the engine opens it.
+
+        None if there is none yet.
+        """
         sections = base.get("storage") or {}
         configs = [storage_section(name, values) for name, values in sections.items()]
         configs = [c for c in configs if c.enabled is not False]
         if len(configs) > 1:
             raise ValueError("The base config has several storage sections: aimm uses one.")
-        # as the engine chooses: the base config's section, else what the environment sets up
+        # as the engine chooses: the config's section, else what the environment sets up
         config = configs[0] if configs else environment_storage(self.logger)
-        default = self.base.parent / DATABASE_NAME
+        # the database of the account (--config's name), as aimm run names it
+        default = self.base.parent / f"{account_name(self.layer)}.db"
         path = getattr(config, "path", None)
         if isinstance(path, str) and not Path(path).expanduser().is_absolute():
             config.path = str(self.base.parent / path)  # type: ignore[union-attr]
@@ -119,8 +131,15 @@ class FileBackend(Backend):
             return None  # aimm has not run yet: nothing to read, and no database to make
         return open_storage(config, defaults={"path": str(default)})
 
-    def tenants(self: "FileBackend") -> Dict[str, TenantView]:
+    def _engine_base(self: "FileBackend") -> Dict[str, Any]:
+        """What the engine takes as its base: config.toml, with your file (``--config``) over it."""
         base = _read_toml(self.base)
+        if self.layer is None:
+            return base
+        return tenant_config_data(base, TenantData(_read_toml(self.layer)))
+
+    def tenants(self: "FileBackend") -> Dict[str, TenantView]:
+        base = self._engine_base()
         with self._lock:
             if self._store is None:
                 self._store = self._open_store(base)
@@ -160,6 +179,7 @@ class EngineBackend(Backend):
             raise ValueError("aimm-mcp edits config files: the engine's source must be files.")
         self.source = source
         self.base = Path(source.base_path)
+        self.layer = None if source.layer_path is None else Path(source.layer_path)
 
     def tenant_files(self: "EngineBackend") -> Dict[str, Path]:
         return {Path(p).stem: Path(p) for p in self.source.tenant_paths}

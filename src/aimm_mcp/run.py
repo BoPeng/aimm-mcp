@@ -11,7 +11,9 @@ from typing import Iterator, List
 
 import uvicorn
 from aimm_core.cli import (
+    account_name,
     base_config,
+    layer_file,
     log_level,
     open_engine,
     run_engine,
@@ -28,17 +30,27 @@ from .server import AimmServer
 __all__ = ["Server", "announce", "run_http", "run_stdio", "urls"]
 
 
-def run_stdio(args: argparse.Namespace, file: Path | None) -> int:
+def _own(args: argparse.Namespace, base: Path) -> Path | None:
+    """The --config file, if it is not config.toml itself."""
+    layer = args.layer
+    return layer if layer is not None and layer.expanduser().resolve() != base else None
+
+
+def run_stdio(args: argparse.Namespace) -> int:
     """Serve the configure and read tools over stdin and stdout until the client leaves."""
     base = base_config(args.path)
     ensure_home(base.parent)
     level, warning = log_level(args.verbose)
-    logger = stdio_logging(level, base.parent)
+    logger = stdio_logging(level, base.parent, account_name(_own(args, base)))
     if warning:
         logger.warning(f"[Logging] {warning}")
-    target = file.expanduser().resolve() if file is not None else None
-    server = AimmServer(FileBackend(base, target, logger), file=target, logger=logger)
-    logger.debug(f"[MCP] Serving {target or base} over stdio.")
+    try:
+        layer = layer_file(args.path, args.layer)
+    except ValueError as e:
+        logger.error(f"[MCP] {e}")
+        return 1
+    server = AimmServer(FileBackend(base, logger=logger, layer=layer), logger=logger)
+    logger.debug(f"[MCP] Serving {layer or base} over stdio.")
     try:
         asyncio.run(server.mcp.run_stdio_async())
     except KeyboardInterrupt:
@@ -97,15 +109,18 @@ def run_http(args: argparse.Namespace) -> int:
     """Run the engine and the MCP server over HTTP until interrupted; the exit code."""
     base = base_config(args.path)
     ensure_home(base.parent)
-    logger = setup_logging(args.verbose, base.parent)
+    logger = setup_logging(args.verbose, base.parent, account=account_name(_own(args, base)))
     buffer = LogBuffer()
     logging.getLogger().addHandler(buffer)
-    missing = [str(p) for p in args.tenants if not Path(p).expanduser().is_file()]
-    if missing:
-        logger.error(f"""{hilight("[Config]", "fail")} No such file: {", ".join(missing)}.""")
+    if args.layer is not None and not args.layer.expanduser().exists():
+        logger.error(f"""{hilight("[Config]", "fail")} No such file: {args.layer}.""")
         return 1
     # a base config that cannot be read can be fixed through the configure tools
-    engine = open_engine(args.path, args.tenants, logger, open_broken_base=True)
+    try:
+        engine = open_engine(args.path, [], logger, layer=args.layer, open_broken_base=True)
+    except ValueError as e:
+        logger.error(f"""{hilight("[MCP]", "fail")} {e}""")
+        return 1
     try:
         mount = http_mount(engine, buffer, host=args.host, logger=logger)
     except (OSError, ValueError) as e:
