@@ -12,6 +12,7 @@ from typing import Iterator, List
 import uvicorn
 from aimm_core.cli import (
     base_config,
+    layer_file,
     log_level,
     open_engine,
     run_engine,
@@ -37,8 +38,17 @@ def run_stdio(args: argparse.Namespace, file: Path | None) -> int:
     if warning:
         logger.warning(f"[Logging] {warning}")
     target = file.expanduser().resolve() if file is not None else None
-    server = AimmServer(FileBackend(base, target, logger), file=target, logger=logger)
-    logger.debug(f"[MCP] Serving {target or base} over stdio.")
+    try:
+        layer = layer_file(args.path, args.layer)
+    except ValueError as e:
+        logger.error(f"[MCP] {e}")
+        return 1
+    if layer is not None and target is not None:
+        logger.error("[MCP] Give either --config FILE or a tenant's FILE, not both.")
+        return 1
+    backend = FileBackend(base, target, logger, layer=layer)
+    server = AimmServer(backend, file=target, logger=logger)
+    logger.debug(f"[MCP] Serving {layer or target or base} over stdio.")
     try:
         asyncio.run(server.mcp.run_stdio_async())
     except KeyboardInterrupt:
@@ -100,12 +110,19 @@ def run_http(args: argparse.Namespace) -> int:
     logger = setup_logging(args.verbose, base.parent)
     buffer = LogBuffer()
     logging.getLogger().addHandler(buffer)
-    missing = [str(p) for p in args.tenants if not Path(p).expanduser().is_file()]
+    given = [*args.tenants, *([args.layer] if args.layer is not None else [])]
+    missing = [str(p) for p in given if not Path(p).expanduser().exists()]
     if missing:
         logger.error(f"""{hilight("[Config]", "fail")} No such file: {", ".join(missing)}.""")
         return 1
     # a base config that cannot be read can be fixed through the configure tools
-    engine = open_engine(args.path, args.tenants, logger, open_broken_base=True)
+    try:
+        engine = open_engine(
+            args.path, args.tenants, logger, layer=args.layer, open_broken_base=True
+        )
+    except ValueError as e:
+        logger.error(f"""{hilight("[MCP]", "fail")} {e}""")
+        return 1
     try:
         mount = http_mount(engine, buffer, host=args.host, logger=logger)
     except (OSError, ValueError) as e:

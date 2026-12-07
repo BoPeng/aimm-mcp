@@ -60,6 +60,8 @@ class Backend:
 
     base: Path
     engine: Engine | None = None
+    # the user's own file over the base (--config); then the base is only read
+    layer: Path | None = None
 
     def tenant_files(self: "Backend") -> Dict[str, Path]:
         """The tenants that have a file of their own, by name."""
@@ -87,10 +89,15 @@ class FileBackend(Backend):
     """The base config and one file (the base itself, or a tenant's file over it)."""
 
     def __init__(
-        self: "FileBackend", base: Path, file: Path | None = None, logger: Logger | None = None
+        self: "FileBackend",
+        base: Path,
+        file: Path | None = None,
+        logger: Logger | None = None,
+        layer: Path | None = None,
     ) -> None:
         self.base = base
         self.file = None if file is None or file == base else file
+        self.layer = None if layer == base else layer
         self.logger = logger
         self._store: Store | None = None
         self._lock = threading.Lock()
@@ -126,7 +133,8 @@ class FileBackend(Backend):
                 self._store = self._open_store(base)
         if self._store is None:
             return {}
-        own = _read_toml(self.file) if self.file is not None else {}
+        mine = self.file if self.file is not None else self.layer
+        own = _read_toml(mine) if mine is not None else {}
         data = tenant_config_data(base, TenantData(own))
         try:
             days = monitor_settings(base).evaluation_history_days
@@ -160,6 +168,7 @@ class EngineBackend(Backend):
             raise ValueError("aimm-mcp edits config files: the engine's source must be files.")
         self.source = source
         self.base = Path(source.base_path)
+        self.layer = None if source.layer_path is None else Path(source.layer_path)
 
     def tenant_files(self: "EngineBackend") -> Dict[str, Path]:
         return {Path(p).stem: Path(p) for p in self.source.tenant_paths}

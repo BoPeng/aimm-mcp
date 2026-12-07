@@ -12,7 +12,7 @@ pip install aimm-mcp       # or "aimm-core[ui]", which has it
 
 It adds one command to aimm, `aimm mcp`, and the `/mcp` endpoint of `aimm webui`.
 
-| | **stdio**: `aimm mcp [FILE]` | **HTTP**: `/mcp` |
+| | **stdio**: `aimm mcp [--config FILE]` | **HTTP**: `/mcp` |
 | --- | --- | --- |
 | Started by | the MCP client, for each session | `aimm webui`, or `aimm mcp --http` |
 | Needs a running monitor | no | yes: it runs one |
@@ -55,11 +55,12 @@ Read tools are marked `readOnlyHint`; `save`, the drafting tools, the plugin too
 
 ```bash
 claude mcp add aimm -- aimm mcp                    # Claude Code, the base config
-claude mcp add aimm-alice -- aimm mcp ~/alice.toml # one user's file over the base
+claude mcp add aimm-mine -- aimm mcp --config ~/mine.toml  # your file over config.toml
 codex mcp add aimm -- aimm mcp                     # Codex
 ```
 
-`aimm mcp` edits the base config (`~/.aimm/config.toml`, or `-r BASE`).
+`aimm mcp` edits the base config (`~/.aimm/config.toml`, or `--base PATH`). With
+`--config FILE` it edits your own file over it, which is then only read.
 `aimm mcp FILE` edits one user's file laid over the read-only base, as
 `aimm configure --config FILE` does, and reads that user's listings. stdout carries the
 protocol: the log goes to stderr and to the log file.

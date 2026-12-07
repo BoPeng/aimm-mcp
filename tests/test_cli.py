@@ -28,7 +28,7 @@ def test_the_command_is_added_to_aimm(capsys: pytest.CaptureFixture) -> None:
 
 def test_stdio_edits_one_file(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     files = [str(tmp_path / "a.toml"), str(tmp_path / "b.toml")]
-    assert cli.main(["mcp", "-r", str(tmp_path), *files]) == 1
+    assert cli.main(["mcp", "--base", str(tmp_path), *files]) == 1
     assert "edits one file" in capsys.readouterr().err
 
 
@@ -41,7 +41,9 @@ async def test_a_real_stdio_session(base: Path) -> None:
         "PATH": os.environ.get("PATH", ""),
         "AIMM_LOG_LEVEL": "DEBUG",  # logs go to stderr, never to stdout
     }
-    params = StdioServerParameters(command=str(aimm), args=["mcp", "-r", str(base), "-v"], env=env)
+    params = StdioServerParameters(
+        command=str(aimm), args=["mcp", "--base", str(base), "-v"], env=env
+    )
     async with Client(params, mode="legacy") as client:
         names = {t.name for t in (await client.list_tools()).tools}
         assert {"list_sections", "update_section", "save", "list_evaluations"} <= names
@@ -67,7 +69,7 @@ def test_aimm_mcp_http_runs_the_monitor_with_the_server(base: Path) -> None:
     env = {**os.environ, "COLUMNS": "200"}
     base.write_text("[monitor]\n")
     process = subprocess.Popen(
-        [str(aimm), "mcp", "--http", "-r", str(base), "--port", str(port)],
+        [str(aimm), "mcp", "--http", "--base", str(base), "--port", str(port)],
         env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,

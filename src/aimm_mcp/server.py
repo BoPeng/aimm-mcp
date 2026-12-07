@@ -425,6 +425,10 @@ class AimmServer:
     def target(self: "AimmServer", tenant: str | None) -> Tuple[Path, Path | None]:
         """The file to edit and its base (None: the file is the base)."""
         base = self.backend.base
+        if self.backend.layer is not None:
+            if tenant not in (None, DEFAULT_TENANT):
+                raise ValueError(f"There is no tenant {tenant}: this aimm has one user.")
+            return self.backend.layer, base
         if not self.http:
             if self.file is None or self.file == base:
                 return base, None
@@ -444,7 +448,7 @@ class AimmServer:
         tools = session.tools.get(path)
         if tools is not None and (session.stamps.get(path) == stamp or tools.unsaved()):
             return tools
-        new = ConfigTools(path, base, logger=self.logger)
+        new = ConfigTools(path, base, logger=self.logger, layer=path == self.backend.layer)
         if tools is not None:
             new.known_locations |= tools.known_locations
         session.tools[path] = new

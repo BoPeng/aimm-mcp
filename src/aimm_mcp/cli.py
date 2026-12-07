@@ -1,9 +1,10 @@
 """``aimm mcp``: aimm's MCP server, for Claude Code, Codex or another MCP client.
 
-- ``aimm mcp [FILE] [-r BASE]`` (stdio): the client starts it. It edits the base config, or
-  FILE (a tenant's file) over the read-only base, and reads what aimm found. stdout carries
+- ``aimm mcp [--config FILE]`` (stdio): the client starts it. It edits config.toml, or with
+  --config your own FILE over it, which is then only read (``aimm mcp alice.toml`` edits one
+  of several users' files), and reads what aimm found. stdout carries
   the protocol: the log goes to stderr and the log file.
-- ``aimm mcp --http [FILE...] [-r BASE] [--host 127.0.0.1] [--port 8468]``: runs the monitor as
+- ``aimm mcp --http [--config FILE | FILE...] [--host 127.0.0.1] [--port 8468]``: runs the monitor as
   ``aimm run`` does, with the server at ``http://<host>:<port>/mcp`` behind a bearer token
   (``$AIMM_HOME/mcp-token``), and the monitor tools. ``aimm webui`` serves the same at its own
   ``/mcp`` when aimm-mcp is installed.
