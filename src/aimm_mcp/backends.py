@@ -111,13 +111,16 @@ class FileBackend(Backend):
         return {} if self.file is None else {self.tenant: self.file}
 
     def _open_store(self: "FileBackend", base: Mapping[str, Any]) -> Store | None:
-        """The store of the base config, as the engine opens it; None if there is none yet."""
+        """The store of ``base`` (with your file over it), as the engine opens it.
+
+        None if there is none yet.
+        """
         sections = base.get("storage") or {}
         configs = [storage_section(name, values) for name, values in sections.items()]
         configs = [c for c in configs if c.enabled is not False]
         if len(configs) > 1:
             raise ValueError("The base config has several storage sections: aimm uses one.")
-        # as the engine chooses: the base config's section, else what the environment sets up
+        # as the engine chooses: the config's section, else what the environment sets up
         config = configs[0] if configs else environment_storage(self.logger)
         # the database of the account (--config's name), as aimm run names it
         default = self.base.parent / f"{account_name(self.layer)}.db"
@@ -128,15 +131,21 @@ class FileBackend(Backend):
             return None  # aimm has not run yet: nothing to read, and no database to make
         return open_storage(config, defaults={"path": str(default)})
 
-    def tenants(self: "FileBackend") -> Dict[str, TenantView]:
+    def _engine_base(self: "FileBackend") -> Dict[str, Any]:
+        """What the engine takes as its base: config.toml, with your file (``--config``) over it."""
         base = _read_toml(self.base)
+        if self.layer is None:
+            return base
+        return tenant_config_data(base, TenantData(_read_toml(self.layer)))
+
+    def tenants(self: "FileBackend") -> Dict[str, TenantView]:
+        base = self._engine_base()
         with self._lock:
             if self._store is None:
                 self._store = self._open_store(base)
         if self._store is None:
             return {}
-        mine = self.file if self.file is not None else self.layer
-        own = _read_toml(mine) if mine is not None else {}
+        own = _read_toml(self.file) if self.file is not None else {}
         data = tenant_config_data(base, TenantData(own))
         try:
             days = monitor_settings(base).evaluation_history_days

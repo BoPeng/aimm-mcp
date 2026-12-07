@@ -6,6 +6,9 @@ from pathlib import Path
 
 import pytest
 from aimm_core.cli import parser
+from aimm_core.evaluations import EvaluationRecord, iter_evaluations, record_evaluation
+from aimm_core.store import open_storage, storage_section
+from aimm_core.testing import demo_listing
 
 from aimm_mcp.backends import FileBackend
 from aimm_mcp.server import AimmServer, Session
@@ -37,6 +40,26 @@ async def test_the_tools_edit_your_file(files: Path) -> None:
         assert "[item.bike]" in mine.read_text() and base.read_text() == BASE
     finally:
         server.close()
+
+
+@pytest.mark.parametrize("in_base", ["", '[storage.sqlite]\npath = "shared.db"\n'])
+def test_your_files_storage_and_settings_are_read(files: Path, in_base: str) -> None:
+    (files / "config.toml").write_text(BASE + in_base)
+    (files / "mine.toml").write_text(
+        '[storage.sqlite]\npath = "custom.db"\n[monitor]\nevaluation_history_days = 7\n'
+    )
+    # where aimm run, with your file over the base, keeps them
+    store = open_storage(storage_section("sqlite", {"path": str(files / "custom.db")}))
+    record = EvaluationRecord.from_listing(demo_listing("1"), item="bike", stage="notified")
+    record_evaluation(store.scope("mine"), record)
+    store.close()
+    backend = FileBackend(files / "config.toml", layer=files / "mine.toml")
+    try:
+        view = backend.tenants()["mine"]
+        assert [r.id for r in iter_evaluations(view.store)] == ["1"]
+        assert view.days == 7
+    finally:
+        backend.close()
 
 
 def test_the_command_takes_your_file() -> None:
