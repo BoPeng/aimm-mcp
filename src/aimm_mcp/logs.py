@@ -30,7 +30,6 @@ _SECRET_PATTERNS = [
 # Rich markup such as "[bold red]x[/bold red]", and ANSI escapes
 _RICH_MARKUP = re.compile(r"\[/?[^\[\]]{1,40}\]")
 _ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
-LOG_NAME = "aimm.log"
 
 
 def clean(text: str) -> str:
@@ -105,7 +104,7 @@ class LogBuffer(logging.Handler):
             self._buffer.append(payload)
 
 
-def stdio_logging(level: int, log_dir: Path | None) -> logging.Logger:
+def stdio_logging(level: int, log_dir: Path | None, account: str = "default") -> logging.Logger:
     """The log of stdio mode: to stderr, and to the log file in ``log_dir`` (never stdout)."""
     from rich.console import Console
     from rich.logging import RichHandler
@@ -116,7 +115,7 @@ def stdio_logging(level: int, log_dir: Path | None) -> logging.Logger:
     if log_dir is not None and log_dir.is_dir():
         handlers.append(
             RotatingFileHandler(
-                log_dir / LOG_NAME, encoding="utf-8", maxBytes=1024 * 1024, backupCount=5
+                log_dir / f"{account}.log", encoding="utf-8", maxBytes=1024 * 1024, backupCount=5
             )
         )
     logging.basicConfig(level="DEBUG", format="%(message)s", handlers=handlers, force=True)

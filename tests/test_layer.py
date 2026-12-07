@@ -25,8 +25,10 @@ async def test_the_tools_edit_your_file(files: Path) -> None:
     backend = FileBackend(base, layer=mine)
     server = AimmServer(backend)
     try:
-        assert server.target(None) == (mine, base) == server.target("default")
-        with pytest.raises(ValueError, match="one user"):
+        # the account is named after the file, and so is its database
+        assert backend.tenant == "mine"
+        assert server.target(None) == (mine, base) == server.target("mine")
+        with pytest.raises(ValueError, match="one account"):
             server.target("alice")
         tools = server.config_tools(Session(), None)
         assert tools.layer and tools.base_path == base

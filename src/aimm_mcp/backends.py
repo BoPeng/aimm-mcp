@@ -16,7 +16,7 @@ from logging import Logger
 from pathlib import Path
 from typing import Any, Dict, List, Mapping
 
-from aimm_core.cli import DATABASE_NAME
+from aimm_core.cli import account_name
 from aimm_core.engine import (
     DEFAULT_TENANT,
     Engine,
@@ -104,7 +104,8 @@ class FileBackend(Backend):
 
     @property
     def tenant(self: "FileBackend") -> str:
-        return DEFAULT_TENANT if self.file is None else self.file.stem
+        mine = self.file or self.layer
+        return DEFAULT_TENANT if mine is None else mine.stem
 
     def tenant_files(self: "FileBackend") -> Dict[str, Path]:
         return {} if self.file is None else {self.tenant: self.file}
@@ -118,7 +119,8 @@ class FileBackend(Backend):
             raise ValueError("The base config has several storage sections: aimm uses one.")
         # as the engine chooses: the base config's section, else what the environment sets up
         config = configs[0] if configs else environment_storage(self.logger)
-        default = self.base.parent / DATABASE_NAME
+        # the database of the account (--config's name), as aimm run names it
+        default = self.base.parent / f"{account_name(self.layer)}.db"
         path = getattr(config, "path", None)
         if isinstance(path, str) and not Path(path).expanduser().is_absolute():
             config.path = str(self.base.parent / path)  # type: ignore[union-attr]

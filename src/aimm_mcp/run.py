@@ -6,10 +6,12 @@ import argparse
 import asyncio
 import contextlib
 import logging
+from pathlib import Path
 from typing import Iterator, List
 
 import uvicorn
 from aimm_core.cli import (
+    account_name,
     base_config,
     layer_file,
     log_level,
@@ -28,12 +30,18 @@ from .server import AimmServer
 __all__ = ["Server", "announce", "run_http", "run_stdio", "urls"]
 
 
+def _own(args: argparse.Namespace, base: Path) -> Path | None:
+    """The --config file, if it is not config.toml itself."""
+    layer = args.layer
+    return layer if layer is not None and layer.expanduser().resolve() != base else None
+
+
 def run_stdio(args: argparse.Namespace) -> int:
     """Serve the configure and read tools over stdin and stdout until the client leaves."""
     base = base_config(args.path)
     ensure_home(base.parent)
     level, warning = log_level(args.verbose)
-    logger = stdio_logging(level, base.parent)
+    logger = stdio_logging(level, base.parent, account_name(_own(args, base)))
     if warning:
         logger.warning(f"[Logging] {warning}")
     try:
@@ -101,7 +109,7 @@ def run_http(args: argparse.Namespace) -> int:
     """Run the engine and the MCP server over HTTP until interrupted; the exit code."""
     base = base_config(args.path)
     ensure_home(base.parent)
-    logger = setup_logging(args.verbose, base.parent)
+    logger = setup_logging(args.verbose, base.parent, account=account_name(_own(args, base)))
     buffer = LogBuffer()
     logging.getLogger().addHandler(buffer)
     if args.layer is not None and not args.layer.expanduser().exists():

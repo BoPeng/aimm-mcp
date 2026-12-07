@@ -426,8 +426,8 @@ class AimmServer:
         """The file to edit and its base (None: the file is the base)."""
         base = self.backend.base
         if self.backend.layer is not None:
-            if tenant not in (None, DEFAULT_TENANT):
-                raise ValueError(f"There is no tenant {tenant}: this aimm has one user.")
+            if tenant not in (None, self.backend.layer.stem):
+                raise ValueError(f"There is no tenant {tenant}: this aimm has one account.")
             return self.backend.layer, base
         if not self.http:
             if self.file is None or self.file == base:
