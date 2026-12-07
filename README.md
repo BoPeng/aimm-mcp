@@ -7,7 +7,7 @@ a monitor runs, control it. The client is the AI: configuring aimm this way need
 section, and uses your own subscription.
 
 ```bash
-pip install aimm-mcp       # or "ai-marketplace-monitor[ui]", which has it
+pip install aimm-mcp       # or "aimm-core[ui]", which has it
 ```
 
 It adds one command to aimm, `aimm mcp`, and the `/mcp` endpoint of `aimm webui`.
@@ -59,7 +59,7 @@ claude mcp add aimm-alice -- aimm mcp ~/alice.toml # one user's file over the ba
 codex mcp add aimm -- aimm mcp                     # Codex
 ```
 
-`aimm mcp` edits the base config (`~/.ai-marketplace-monitor/config.toml`, or `-r BASE`).
+`aimm mcp` edits the base config (`~/.aimm/config.toml`, or `-r BASE`).
 `aimm mcp FILE` edits one user's file laid over the read-only base, as
 `aimm configure --config FILE` does, and reads that user's listings. stdout carries the
 protocol: the log goes to stderr and to the log file.
@@ -84,12 +84,12 @@ runs the monitor as `aimm run` does, with the server at `http://127.0.0.1:8468/m
 
 The server needs a token, separate from the web UI's sign-in (its cookies and a reverse proxy's
 login do not apply). It is generated the first time, in `$AIMM_HOME/mcp-token`
-(`~/.ai-marketplace-monitor/mcp-token` by default), readable by you only. aimm says where the
+(`~/.aimm/mcp-token` by default), readable by you only. aimm says where the
 server is when it starts, and how to connect:
 
 ```bash
 claude mcp add --transport http aimm http://127.0.0.1:8467/mcp \
-  --header "Authorization: Bearer $(cat ~/.ai-marketplace-monitor/mcp-token)"
+  --header "Authorization: Bearer $(cat ~/.aimm/mcp-token)"
 ```
 
 For Codex, add it to `~/.codex/config.toml` (the token in an environment variable):
@@ -101,7 +101,7 @@ bearer_token_env_var = "AIMM_MCP_TOKEN"
 ```
 
 ```bash
-export AIMM_MCP_TOKEN="$(cat ~/.ai-marketplace-monitor/mcp-token)"
+export AIMM_MCP_TOKEN="$(cat ~/.aimm/mcp-token)"
 ```
 
 The server listens on 127.0.0.1 by default, where it also checks the `Host` and `Origin`

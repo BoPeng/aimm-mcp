@@ -12,7 +12,7 @@ from pathlib import Path
 
 import httpx2
 import pytest
-from ai_marketplace_monitor import cli
+from aimm_core import cli
 from mcp import Client, StdioServerParameters
 
 from .conftest import BASE, call
@@ -51,7 +51,7 @@ async def test_a_real_stdio_session(base: Path) -> None:
         assert "sk-very-secret" not in str(listed)
     assert base.read_text() == BASE
     # the log file is next to the base config
-    assert (base.parent / "ai-marketplace-monitor.log").exists()
+    assert (base.parent / "aimm.log").exists()
 
 
 def _free_port() -> int:

@@ -16,8 +16,8 @@ from logging import Logger
 from pathlib import Path
 from typing import Any, Dict, List, Mapping
 
-from ai_marketplace_monitor.cli import DATABASE_NAME
-from ai_marketplace_monitor.engine import (
+from aimm_core.cli import DATABASE_NAME
+from aimm_core.engine import (
     DEFAULT_TENANT,
     Engine,
     FileSource,
@@ -25,9 +25,9 @@ from ai_marketplace_monitor.engine import (
     monitor_settings,
     tenant_config_data,
 )
-from ai_marketplace_monitor.engine.pipeline import separate_types
-from ai_marketplace_monitor.marketplaces import marketplace_type, supported_marketplaces
-from ai_marketplace_monitor.store import (
+from aimm_core.engine.pipeline import separate_types
+from aimm_core.marketplaces import marketplace_type, supported_marketplaces
+from aimm_core.store import (
     Store,
     StoreScope,
     environment_storage,

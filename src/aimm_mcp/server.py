@@ -33,9 +33,9 @@ from logging import Logger, getLogger
 from pathlib import Path
 from typing import Any, Callable, Deque, Dict, List, Mapping, Sequence, Tuple
 
-from ai_marketplace_monitor.engine import DEFAULT_TENANT
 from aimm_configure import TOOLS, ConfigTools
 from aimm_configure.plugin_tools import PluginTool, plugin_tools
+from aimm_core.engine import DEFAULT_TENANT
 from mcp.server.mcpserver import AcceptedElicitation, Context, Elicit, MCPServer
 from mcp_types import CallToolResult, ToolAnnotations
 from mcp_types.version import is_version_at_least

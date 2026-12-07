@@ -6,14 +6,14 @@ readme = "README.md"
 authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]
 requires-python = ">=3.10"
 license = { text = "AGPL-3.0-or-later" }
-keywords = ["ai-marketplace-monitor", "aimm", "mcp", "claude", "codex"]
+keywords = ["aimm-core", "aimm", "mcp", "claude", "codex"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
   "Programming Language :: Python :: 3",
 ]
 dependencies = [
-  "ai-marketplace-monitor>=1.0.0.dev0,<2",
+  "aimm-core>=0.1.0,<1",
   "aimm-configure>=0.1.0",
   "mcp>=2.3,<3",
   "rich>=13.7.0",
@@ -26,7 +26,7 @@ dependencies = [
 Homepage = "https://github.com/BoPeng/aimm-mcp"
 Issues = "https://github.com/BoPeng/aimm-mcp/issues"
 
-[project.entry-points."ai_marketplace_monitor.commands"]
+[project.entry-points."aimm_core.commands"]
 mcp = "aimm_mcp.cli:add_command"
 
 [build-system]
@@ -38,7 +38,7 @@ dev = ["pytest>=8", "pytest-asyncio>=1.1.0", "mypy>=1.10"]
 
 [tool.uv.sources]
 # develop against the core and aimm-configure in the sibling checkouts
-ai-marketplace-monitor = { path = "../aimm-core", editable = true }
+aimm-core = { path = "../aimm-core", editable = true }
 aimm-configure = { path = "../aimm-configure", editable = true }
 
 [tool.pytest.ini_options]
@@ -107,7 +107,7 @@ unfixable = [
 
 [tool.ruff.lint.isort]
 known-first-party = ["aimm_mcp"]
-known-third-party = ["ai_marketplace_monitor", "aimm_configure"]
+known-third-party = ["aimm_core", "aimm_configure"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

@@ -23,7 +23,7 @@ import secrets
 from pathlib import Path
 from typing import Any, AsyncIterator, List
 
-from ai_marketplace_monitor.engine import Engine
+from aimm_core.engine import Engine
 from mcp.server.streamable_http_manager import StreamableHTTPASGIApp
 from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
@@ -53,7 +53,7 @@ LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 def token_path() -> Path:
     """Where the token is: ``mcp-token`` in aimm's home directory (``$AIMM_HOME``)."""
-    home = os.environ.get("AIMM_HOME") or str(Path.home() / ".ai-marketplace-monitor")
+    home = os.environ.get("AIMM_HOME") or str(Path.home() / ".aimm")
     return Path(home).expanduser() / TOKEN_NAME
 
 

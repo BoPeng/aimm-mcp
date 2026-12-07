@@ -11,8 +11,8 @@ import logging
 from datetime import datetime
 from typing import Any, Dict, List
 
-from ai_marketplace_monitor.cli import versions
-from ai_marketplace_monitor.engine import Engine, check_listing
+from aimm_core.cli import versions
+from aimm_core.engine import Engine, check_listing
 
 from .logs import LogSource, clean
 from .reads import parse_since
