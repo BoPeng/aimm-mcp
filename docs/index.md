@@ -22,4 +22,4 @@ It adds one command to aimm, `aimm mcp`, and the `/mcp` endpoint of `aimm webui`
 
 ## What it provides
 
-- [Commands](commands.md): how to set it up and its options
+- [Command `aimm mcp`](commands.md): the tools it offers, and how a client starts it (stdio) or connects to a running monitor (HTTP)
